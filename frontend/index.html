@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeLens — AI Code Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⬡</span>
+    <span class="brand-name">CodeLens</span>
+    <span class="brand-tag">AI</span>
+  </div>
+  <div class="nav-actions">
+    <div class="user-pill">
+      <span class="user-dot"></span>
+      <span id="userDisplay">Guest</span>
+    </div>
+    <button class="btn-ghost" id="historyToggle">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      History
+    </button>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      Powered by Claude AI
+    </div>
+    <h1 class="hero-title">
+      Understand Every<br>
+      <span class="gradient-text">Line of Code</span>
+    </h1>
+    <p class="hero-sub">Paste your code. Get instant line-by-line explanations,<br>error detection, and auto-corrections.</p>
+    <div class="lang-chips">
+      <span class="chip" data-lang="c">C</span>
+      <span class="chip" data-lang="c++">C++</span>
+      <span class="chip" data-lang="java">Java</span>
+      <span class="chip" data-lang="python">Python</span>
+      <span class="chip" data-lang="javascript">JavaScript</span>
+    </div>
+  </div>
+</section>
+
+<!-- Main App -->
+<main class="app-container">
+
+  <!-- Left: Input Panel -->
+  <section class="panel input-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <span class="panel-icon">✦</span> Your Code
+      </div>
+      <div class="panel-controls">
+        <select id="langSelect" class="lang-select">
+          <option value="">Select Language</option>
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="c++">C++</option>
+        </select>
+        <button class="btn-icon" id="clearBtn" title="Clear">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="editor-wrap">
+      <div class="line-numbers" id="lineNumbers"></div>
+      <textarea id="codeInput" class="code-editor" placeholder="// Paste your code here...
+// Supported: C, C++, Java, Python, JavaScript
+
+function example() {
+  console.log('Hello, CodeLens!');
+}" spellcheck="false"></textarea>
+    </div>
+    <div class="panel-footer">
+      <div class="char-count"><span id="lineCount">0</span> lines · <span id="charCount">0</span> chars</div>
+      <button class="btn-analyze" id="analyzeBtn">
+        <span class="btn-text">Analyze Code</span>
+        <span class="btn-icon-right">→</span>
+        <span class="btn-loader" style="display:none">
+          <span class="spinner"></span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Right: Output Panel -->
+  <section class="panel output-panel" id="outputPanel">
+    <div class="output-placeholder" id="placeholder">
+      <div class="placeholder-icon">◈</div>
+      <p>Your explanation will appear here</p>
+      <p class="placeholder-sub">Select a language and paste your code to get started</p>
+    </div>
+
+    <div id="outputContent" style="display:none">
+      <!-- Tabs -->
+      <div class="output-tabs">
+        <button class="tab-btn active" data-tab="explanation">📖 Explanation</button>
+        <button class="tab-btn" data-tab="errors">⚠️ Errors <span id="errorCount" class="badge"></span></button>
+        <button class="tab-btn" data-tab="corrected">✅ Corrected Code</button>
+      </div>
+
+      <!-- Explanation Tab -->
+      <div class="tab-content active" id="tab-explanation">
+        <div class="explanation-body" id="explanationBody"></div>
+      </div>
+
+      <!-- Errors Tab -->
+      <div class="tab-content" id="tab-errors">
+        <div id="errorsBody"></div>
+      </div>
+
+      <!-- Corrected Code Tab -->
+      <div class="tab-content" id="tab-corrected">
+        <div id="correctedBody"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- History Sidebar -->
+<aside class="history-sidebar" id="historySidebar">
+  <div class="sidebar-header">
+    <h3>History</h3>
+    <div class="sidebar-actions">
+      <button class="btn-danger-sm" id="clearAllHistory">Clear All</button>
+      <button class="btn-icon" id="closeSidebar">✕</button>
+    </div>
+  </div>
+  <div class="history-list" id="historyList">
+    <div class="history-empty">No history yet</div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-icon">⬡</div>
+    <h2>Welcome to CodeLens</h2>
+    <p>Enter your name or username to track your history</p>
+    <input type="text" id="usernameInput" class="modal-input" placeholder="Your name..." maxlength="30"/>
+    <button class="btn-analyze" id="startBtn" style="width:100%">Start Coding →</button>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
